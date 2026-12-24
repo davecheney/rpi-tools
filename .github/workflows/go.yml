@@ -1,0 +1,20 @@
+name: Go
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+      # The bridge directory needs TinyGo.
+      - run: go vet ./cmd/... ./uboot/...
+      - run: go test ./cmd/... ./uboot/...

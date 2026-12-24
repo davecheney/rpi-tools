@@ -16,7 +16,8 @@ You need:
 - a Raspberry Pi from the table, with a power supply and an SD card
 - a Raspberry Pi Pico and jumper wires
 - TinyGo, built from its `dev` branch
-- Python 3 with [pyserial](https://pypi.org/project/pyserial/), and `llvm-objcopy` in your `PATH`
+- Go, to install `uboot-flash`
+- Python 3 with [pyserial](https://pypi.org/project/pyserial/), for the test script
 
 ## 1. Make the SD card
 
@@ -30,11 +31,13 @@ Each push also builds these files. To try a build that is not released, download
 
 ## 2. Make the serial adapter
 
-The program in [`bridge`](bridge) makes a Pico into a USB serial adapter that can also reset the Pi. Hold BOOTSEL while you connect the Pico to your computer, then run:
+The program in [`bridge`](bridge) makes a Pico into a USB serial adapter that can also reset the Pi.
 
-```
-tinygo flash -target=pico ./bridge
-```
+1. Download [`pico-bridge.uf2`](https://github.com/davecheney/rpi-tools/releases/latest/download/pico-bridge.uf2) from the latest release.
+2. Hold BOOTSEL while you connect the Pico to your computer. It appears as a drive with the name `RPI-RP2`.
+3. Copy the file to that drive.
+
+To build it from source instead, run `tinygo flash -target=pico ./bridge`.
 
 Disconnect the Pico and turn off the Pi before you connect the wires. Use the Pico pins next to its USB connector:
 
@@ -79,9 +82,17 @@ If there is no output:
 
 ## 4. Run a program
 
+Install the loader:
+
+```
+go install github.com/davecheney/rpi-tools/cmd/uboot-flash@main
+```
+
+Then build a program and load it:
+
 ```
 tinygo build -o blinky.elf -target=raspberrypi-2b examples/blinky1
-scripts/uboot-flash.py blinky.elf /dev/ttyACM0
+uboot-flash blinky.elf /dev/ttyACM0
 ```
 
 When `main` returns, the Pi goes back to the U-Boot prompt.
@@ -90,7 +101,7 @@ When `main` returns, the Pi goes back to the U-Boot prompt.
 
 | Script | Purpose |
 |---|---|
-| `scripts/uboot-flash.py` | load a program and run it |
+| `scripts/uboot-flash.py` | the Python version of `uboot-flash`, `flash-and-read.py` and `pane-flash.sh` use it, needs `llvm-objcopy` in your `PATH` |
 | `scripts/flash-and-read.py` | load a program, then print its output |
 | `scripts/uboot-cmd.py` | reset the Pi and run U-Boot commands |
 | `scripts/console-check.py` | test the serial connection and the reset |
