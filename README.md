@@ -31,13 +31,13 @@ Each push also builds these files. To try a build that is not released, download
 
 ## 2. Make the serial adapter
 
-The program in [`bridge`](bridge) makes a Pico into a USB serial adapter that can also reset the Pi.
+The program in [`cmd/rpi-serial-bridge`](cmd/rpi-serial-bridge) makes a Pico into a USB serial adapter that can also reset the Pi.
 
 1. Download [`pico-bridge.uf2`](https://github.com/davecheney/rpi-tools/releases/latest/download/pico-bridge.uf2) from the latest release.
 2. Hold BOOTSEL while you connect the Pico to your computer. It appears as a drive with the name `RPI-RP2`.
 3. Copy the file to that drive.
 
-To build it from source instead, run `tinygo flash -target=pico ./bridge`.
+To build it from source instead, run `tinygo flash -target=pico ./cmd/rpi-serial-bridge`.
 
 Disconnect the Pico and turn off the Pi before you connect the wires. Use the Pico pins next to its USB connector:
 

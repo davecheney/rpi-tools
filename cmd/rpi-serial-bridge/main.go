@@ -1,4 +1,6 @@
-// Bridge is a USB serial adapter for a Raspberry Pi that can also reset it.
+//go:build tinygo
+
+// Rpi-serial-bridge is a USB serial adapter for a Raspberry Pi that can also reset it.
 // RUN is held low while the host has DTR on and RTS off.
 //
 // With a Pico, wire:
@@ -8,7 +10,7 @@
 //	GND (pin 3) to GND (pin 6)
 //	GP2 (pin 4) to RUN, optional
 //
-// Flash it with: tinygo flash -target=pico ./bridge
+// Flash it with: tinygo flash -target=pico ./cmd/rpi-serial-bridge
 package main
 
 import (
