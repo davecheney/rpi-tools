@@ -20,11 +20,13 @@ You need:
 
 ## 1. Make the SD card
 
-1. Open the newest successful run of the [SD card workflow](https://github.com/davecheney/rpi-tools/actions/workflows/sdcard.yml) and download the `rpi-sdcard` artifact. You must be signed in to GitHub.
+1. Download [`rpi-sdcard.zip`](https://github.com/davecheney/rpi-tools/releases/latest/download/rpi-sdcard.zip) from the latest release.
 2. Format the SD card with an MBR partition table and one FAT32 partition.
 3. Extract the zip file and copy all the files to the top directory of the card.
 
 The same card works in all the boards. If the card has a `uboot.env` file from an older setup, it is ignored.
+
+Each push also builds these files. To try a build that is not released, download the `rpi-sdcard` artifact from a run of the [SD card workflow](https://github.com/davecheney/rpi-tools/actions/workflows/sdcard.yml). You must be signed in to GitHub.
 
 ## 2. Make the serial adapter
 
@@ -55,7 +57,9 @@ Disconnect the Pico and turn off the Pi before you connect the wires. Use the Pi
 
 Power each board from its own USB cable. Do not connect the 5 V or 3.3 V pins of the two boards.
 
-The RUN wire lets the tools reset the Pi. Many boards have only holes for RUN, so you must solder a pin there. If you do not connect RUN, the tools ask you to turn the Pi off and on. The Pi can also reset when you connect or flash the Pico.
+The RUN wire lets the tools reset the Pi. Many boards have only holes for RUN, so you must solder a pin there. RUN is next to a GND pin. To find out which is which, turn the Pi off and test each one for continuity to header pin 6. The one that is connected is GND, and the other one is RUN.
+
+If you do not connect RUN, the tools ask you to turn the Pi off and on. The Pi can also reset when you connect or flash the Pico.
 
 You can use another serial adapter if its signals are 3.3 V. **Do not use a 5 V adapter, it can damage the Pi.**
 
@@ -67,7 +71,11 @@ scripts/console-check.py /dev/ttyACM0
 
 This resets the Pi two times. Each time, you must see the `U-Boot>` prompt.
 
-If there is no output, check that RXD and TXD are not swapped, and that the wires are at the USB end of the Pico.
+If there is no output:
+
+- Check that the wires are at the USB end of the Pico.
+- Check that RXD and TXD are not swapped.
+- Check that the RUN wire is not on the GND pin next to RUN. The Pi starts, but the tools cannot reset it.
 
 ## 4. Run a program
 
