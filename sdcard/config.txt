@@ -1,0 +1,19 @@
+# One card for all the supported boards. Each board loads its own U-Boot.
+# https://www.raspberrypi.com/documentation/computers/config_txt.html#conditional-filters
+enable_uart=1
+uart_2ndstage=1
+arm_64bit=0
+
+[pi0w]
+kernel=u-boot-zero-w.bin
+
+[pi1]
+kernel=u-boot-1.bin
+
+[pi2]
+kernel=u-boot-2.bin
+
+[pi3]
+kernel=u-boot-3.bin
+# The mini UART baud rate follows the core clock.
+core_freq=250

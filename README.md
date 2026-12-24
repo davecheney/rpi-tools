@@ -1,0 +1,103 @@
+# rpi-tools
+
+Tools to run [TinyGo](https://tinygo.org) programs on a Raspberry Pi without an operating system.
+
+U-Boot runs from the SD card. Your program goes to the Pi over a serial cable and runs from RAM, so you do not have to move the card for each test.
+
+| Board | TinyGo target |
+|---|---|
+| Raspberry Pi Zero W | `raspberrypi-zero-w` |
+| Raspberry Pi 1 Model B | `raspberrypi-1b` |
+| Raspberry Pi 2 Model B | `raspberrypi-2b` |
+| Raspberry Pi 3 Model B | `raspberrypi-3b` |
+
+You need:
+
+- a Raspberry Pi from the table, with a power supply and an SD card
+- a Raspberry Pi Pico and jumper wires
+- TinyGo, built from its `dev` branch
+- Python 3 with [pyserial](https://pypi.org/project/pyserial/), and `llvm-objcopy` in your `PATH`
+
+## 1. Make the SD card
+
+1. Open the newest successful run of the [SD card workflow](https://github.com/davecheney/rpi-tools/actions/workflows/sdcard.yml) and download the `rpi-sdcard` artifact. You must be signed in to GitHub.
+2. Format the SD card with an MBR partition table and one FAT32 partition.
+3. Extract the zip file and copy all the files to the top directory of the card.
+
+The same card works in all the boards. If the card has a `uboot.env` file from an older setup, it is ignored.
+
+## 2. Make the serial adapter
+
+The program in [`bridge`](bridge) makes a Pico into a USB serial adapter that can also reset the Pi. Hold BOOTSEL while you connect the Pico to your computer, then run:
+
+```
+tinygo flash -target=pico ./bridge
+```
+
+Disconnect the Pico and turn off the Pi before you connect the wires. Use the Pico pins next to its USB connector:
+
+```
+                USB
+             ┌──[ ]──┐
+  Pi RXD   1 │●      │ 40
+  Pi TXD   2 │●      │ 39
+  Pi GND   3 │●      │ 38
+  Pi RUN   4 │●      │ 37
+             │       │
+```
+
+| Pico | Pi |
+|---|---|
+| pin 1, GP0 | header pin 10, GPIO15, RXD |
+| pin 2, GP1 | header pin 8, GPIO14, TXD |
+| pin 3, GND | header pin 6, GND |
+| pin 4, GP2 | RUN, optional |
+
+Power each board from its own USB cable. Do not connect the 5 V or 3.3 V pins of the two boards.
+
+The RUN wire lets the tools reset the Pi. Many boards have only holes for RUN, so you must solder a pin there. If you do not connect RUN, the tools ask you to turn the Pi off and on. The Pi can also reset when you connect or flash the Pico.
+
+You can use another serial adapter if its signals are 3.3 V. **Do not use a 5 V adapter, it can damage the Pi.**
+
+## 3. Test the connection
+
+```
+scripts/console-check.py /dev/ttyACM0
+```
+
+This resets the Pi two times. Each time, you must see the `U-Boot>` prompt.
+
+If there is no output, check that RXD and TXD are not swapped, and that the wires are at the USB end of the Pico.
+
+## 4. Run a program
+
+```
+tinygo build -o blinky.elf -target=raspberrypi-2b examples/blinky1
+scripts/uboot-flash.py blinky.elf /dev/ttyACM0
+```
+
+When `main` returns, the Pi goes back to the U-Boot prompt.
+
+## Scripts
+
+| Script | Purpose |
+|---|---|
+| `scripts/uboot-flash.py` | load a program and run it |
+| `scripts/flash-and-read.py` | load a program, then print its output |
+| `scripts/uboot-cmd.py` | reset the Pi and run U-Boot commands |
+| `scripts/console-check.py` | test the serial connection and the reset |
+| `scripts/pane-flash.sh` | load a program and open its console in a tmux pane |
+
+## Build the SD card files yourself
+
+```
+sdcard/build.sh
+```
+
+The files go to `build/sdcard`. On Ubuntu, the [workflow](.github/workflows/sdcard.yml) lists the packages that you need. On Arch Linux, install `arm-none-eabi-gcc arm-none-eabi-binutils bc dtc swig python-pyelftools python-setuptools`.
+
+The script pins the versions of U-Boot and the Raspberry Pi firmware. To try others, set `UBOOT_REF` or `FIRMWARE_REF` to a commit or tag.
+
+## Licence
+
+The tools have a BSD 3-Clause licence, see [LICENSE](LICENSE). The SD card files have their own licences: U-Boot is GPL-2.0, and the Raspberry Pi firmware is under `LICENCE.broadcom`. Both licences are in the zip file, and `VERSIONS.txt` gives the source of each part.
