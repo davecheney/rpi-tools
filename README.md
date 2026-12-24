@@ -85,7 +85,7 @@ If there is no output:
 Install the loader:
 
 ```
-go install github.com/davecheney/rpi-tools/cmd/uboot-flash@main
+go install github.com/davecheney/rpi-tools/cmd/uboot-flash@latest
 ```
 
 Then build a program and load it:
