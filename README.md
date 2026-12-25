@@ -25,7 +25,7 @@ You need:
 2. Format the SD card with an MBR partition table and one FAT32 partition.
 3. Extract the zip file and copy all the files to the top directory of the card.
 
-The same card works in all the boards. If the card has a `uboot.env` file from an older setup, it is ignored.
+The same card works in all the boards. It also starts U-Boot on a Raspberry Pi 4 Model B, which TinyGo does not support yet. If the card has a `uboot.env` file from an older setup, it is ignored.
 
 Each push also builds these files. To try a build that is not released, download the `rpi-sdcard` artifact from a run of the [SD card workflow](https://github.com/davecheney/rpi-tools/actions/workflows/sdcard.yml). You must be signed in to GitHub.
 

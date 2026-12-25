@@ -17,3 +17,6 @@ kernel=u-boot-2.bin
 kernel=u-boot-3.bin
 # The mini UART baud rate follows the core clock.
 core_freq=250
+
+[pi4]
+kernel=u-boot-4.bin

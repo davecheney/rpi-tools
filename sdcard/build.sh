@@ -26,6 +26,7 @@ boards=(
 	1:rpi_defconfig
 	2:rpi_2_defconfig
 	3:rpi_3_32b_defconfig
+	4:rpi_4_32b_defconfig
 )
 
 firmware=(
@@ -40,6 +41,9 @@ firmware=(
 	bcm2709-rpi-2-b.dtb
 	bcm2710-rpi-2-b.dtb    # 2B v1.2
 	bcm2710-rpi-3-b.dtb
+	start4.elf # the 4B has its boot code in an EEPROM
+	fixup4.dat
+	bcm2711-rpi-4-b.dtb
 )
 
 rm -rf "$out"
