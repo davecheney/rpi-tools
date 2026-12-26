@@ -4,6 +4,7 @@ package uboot
 
 import (
 	"bytes"
+	"debug/elf"
 	"fmt"
 	"io"
 	"os"
@@ -53,6 +54,10 @@ func Flash(elfFile, portName string, opts Options) error {
 func flash(p port, name string, image []byte, opts Options) error {
 	c := &console{port: p}
 	if err := c.waitForPrompt(opts.Log); err != nil {
+		return err
+	}
+
+	if err := c.checkWordSize(image); err != nil {
 		return err
 	}
 
@@ -116,6 +121,25 @@ func (c *console) waitForPrompt(log io.Writer) error {
 	}
 	_, err := c.collect(200 * time.Millisecond)
 	return err
+}
+
+// checkWordSize returns an error if U-Boot cannot run the program. U-Boot starts
+// programs in its own mode, so a 32-bit U-Boot cannot run a 64-bit program.
+func (c *console) checkWordSize(image []byte) error {
+	program, other := "32-bit", "64-bit"
+	if elf.Class(image[elf.EI_CLASS]) == elf.ELFCLASS64 {
+		program, other = other, program
+	}
+	out, err := c.command("bdinfo")
+	if err != nil {
+		return err
+	}
+	for _, line := range strings.Split(out, "\n") {
+		if strings.HasPrefix(line, "Build ") && strings.Contains(line, other) {
+			return fmt.Errorf("the program is %s, but U-Boot on the SD card is %s", program, other)
+		}
+	}
+	return nil
 }
 
 // save writes the image in RAM to the SD card, then reads it back to check it.

@@ -24,6 +24,7 @@ type board struct {
 	file     []byte
 	commands []string
 	nak      bool // refuse the next data block once
+	bits     int  // word size of U-Boot
 }
 
 func (b *board) Read(p []byte) (int, error) {
@@ -76,6 +77,8 @@ func (b *board) step() bool {
 	case strings.Contains(cmd, "bootelf"):
 		b.running = true
 		b.out = append(b.out, "hello\r\n"...)
+	case cmd == "bdinfo":
+		b.out = append(b.out, fmt.Sprintf("Build       = %d-bit\r\nU-Boot> ", b.bits)...)
 	case strings.HasPrefix(cmd, "fatwrite"):
 		b.out = append(b.out, "1 bytes written\r\nU-Boot> "...)
 	case strings.HasPrefix(cmd, "fatload"):
@@ -133,7 +136,7 @@ func (b *board) block() bool {
 }
 
 func TestFlash(t *testing.T) {
-	image := bytes.Repeat([]byte("0123456789"), 500)
+	image := append([]byte("\x7fELF\x01"), bytes.Repeat([]byte("0123456789"), 500)...)
 	for _, tt := range []struct {
 		name   string
 		board  board
@@ -148,6 +151,7 @@ func TestFlash(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			b := &tt.board
 			b.t = t
+			b.bits = 32
 			var log bytes.Buffer
 			if err := flash(b, "main", image, Options{Save: tt.save, Log: &log}); err != nil {
 				t.Fatal(err)
@@ -168,26 +172,70 @@ func TestFlash(t *testing.T) {
 	}
 }
 
-func TestLoadable(t *testing.T) {
-	var in bytes.Buffer
-	h := elf.Header32{
-		Type: uint16(elf.ET_EXEC), Machine: uint16(elf.EM_ARM), Version: 1, Entry: 0x8000,
-		Phoff: ehdrSize, Ehsize: ehdrSize, Phentsize: phdrSize, Phnum: 3,
+func TestFlashWordSize(t *testing.T) {
+	for _, tt := range []struct {
+		bits  int
+		class elf.Class
+		ok    bool
+	}{
+		{32, elf.ELFCLASS32, true},
+		{32, elf.ELFCLASS64, false},
+		{64, elf.ELFCLASS32, false},
+		{64, elf.ELFCLASS64, true},
+	} {
+		b := &board{t: t, bits: tt.bits}
+		err := flash(b, "main", []byte{0x7f, 'E', 'L', 'F', byte(tt.class)}, Options{Log: io.Discard})
+		if (err == nil) != tt.ok {
+			t.Errorf("%d-bit U-Boot, %v: got error %v", tt.bits, tt.class, err)
+		}
+		if b.running != tt.ok {
+			t.Errorf("%d-bit U-Boot, %v: program started = %v", tt.bits, tt.class, b.running)
+		}
 	}
-	copy(h.Ident[:], "\x7fELF\x01\x01\x01")
-	binary.Write(&in, binary.LittleEndian, &h)
-	for _, p := range []elf.Prog32{
+}
+
+func TestLoadable(t *testing.T) {
+	progs := []elf.Prog64{
 		{Type: uint32(elf.PT_LOAD), Off: 1000, Vaddr: 0x8000, Paddr: 0x8000, Filesz: 5, Memsz: 5},
 		{Type: uint32(elf.PT_GNU_STACK)},
 		{Type: uint32(elf.PT_LOAD), Off: 2000, Vaddr: 0x9000, Paddr: 0xa000, Filesz: 4, Memsz: 64},
-	} {
-		binary.Write(&in, binary.LittleEndian, &p)
 	}
-	in.Write(make([]byte, 3000))
-	copy(in.Bytes()[1000:], "text!")
-	copy(in.Bytes()[2000:], "data")
 
-	out, err := loadable(bytes.NewReader(in.Bytes()))
+	var arm bytes.Buffer
+	h32 := elf.Header32{
+		Type: uint16(elf.ET_EXEC), Machine: uint16(elf.EM_ARM), Version: 1, Entry: 0x8000,
+		Phoff: 52, Ehsize: 52, Phentsize: 32, Phnum: 3,
+	}
+	copy(h32.Ident[:], "\x7fELF\x01\x01\x01")
+	binary.Write(&arm, binary.LittleEndian, &h32)
+	for _, p := range progs {
+		binary.Write(&arm, binary.LittleEndian, &elf.Prog32{
+			Type: p.Type, Off: uint32(p.Off), Vaddr: uint32(p.Vaddr), Paddr: uint32(p.Paddr),
+			Filesz: uint32(p.Filesz), Memsz: uint32(p.Memsz),
+		})
+	}
+
+	var arm64 bytes.Buffer
+	h64 := elf.Header64{
+		Type: uint16(elf.ET_EXEC), Machine: uint16(elf.EM_AARCH64), Version: 1, Entry: 0x8000,
+		Phoff: 64, Ehsize: 64, Phentsize: 56, Phnum: 3,
+	}
+	copy(h64.Ident[:], "\x7fELF\x02\x01\x01")
+	binary.Write(&arm64, binary.LittleEndian, &h64)
+	binary.Write(&arm64, binary.LittleEndian, progs)
+
+	for name, in := range map[string]*bytes.Buffer{"arm": &arm, "arm64": &arm64} {
+		t.Run(name, func(t *testing.T) {
+			in.Write(make([]byte, 3000))
+			copy(in.Bytes()[1000:], "text!")
+			copy(in.Bytes()[2000:], "data")
+			testLoadable(t, in.Bytes())
+		})
+	}
+}
+
+func testLoadable(t *testing.T, in []byte) {
+	out, err := loadable(bytes.NewReader(in))
 	if err != nil {
 		t.Fatal(err)
 	}
