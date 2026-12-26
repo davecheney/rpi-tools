@@ -14,7 +14,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            bc bison flex gcc-arm-none-eabi device-tree-compiler \
+            bc bison flex gcc-aarch64-linux-gnu gcc-arm-none-eabi device-tree-compiler \
             libgnutls28-dev libssl-dev python3-dev python3-pyelftools \
             python3-setuptools swig
       - name: Build the SD card directory

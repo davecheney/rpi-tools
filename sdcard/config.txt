@@ -20,3 +20,6 @@ core_freq=250
 
 [pi4]
 kernel=u-boot-4.bin
+# For 64-bit programs, use these two lines instead:
+#kernel=u-boot-4-64.bin
+#arm_64bit=1

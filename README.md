@@ -25,7 +25,9 @@ You need:
 2. Format the SD card with an MBR partition table and one FAT32 partition.
 3. Extract the zip file and copy all the files to the top directory of the card.
 
-The same card works in all the boards. It also starts U-Boot on a Raspberry Pi 4 Model B, which TinyGo does not support yet. If the card has a `uboot.env` file from an older setup, it is ignored.
+The same card works in all the boards. It also starts U-Boot on a Raspberry Pi 4 Model B, which TinyGo does not support yet. For 64-bit programs on the 4B, change the last lines of `config.txt` as the comment there says. U-Boot can run only programs of its own word size.
+
+If the card has a `uboot.env` file from an older setup, it is ignored.
 
 Each push also builds these files. To try a build that is not released, download the `rpi-sdcard` artifact from a run of the [SD card workflow](https://github.com/davecheney/rpi-tools/actions/workflows/sdcard.yml). You must be signed in to GitHub.
 
@@ -113,7 +115,7 @@ When `main` returns, the Pi goes back to the U-Boot prompt.
 sdcard/build.sh
 ```
 
-The files go to `build/sdcard`. On Ubuntu, the [workflow](.github/workflows/sdcard.yml) lists the packages that you need. On Arch Linux, install `arm-none-eabi-gcc arm-none-eabi-binutils bc dtc swig python-pyelftools python-setuptools`.
+The files go to `build/sdcard`. On Ubuntu, the [workflow](.github/workflows/sdcard.yml) lists the packages that you need. On Arch Linux, install `aarch64-linux-gnu-gcc arm-none-eabi-gcc arm-none-eabi-binutils bc dtc swig python-pyelftools python-setuptools`.
 
 The script pins the versions of U-Boot and the Raspberry Pi firmware. To try others, set `UBOOT_REF` or `FIRMWARE_REF` to a commit or tag.
 

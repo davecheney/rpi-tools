@@ -6,11 +6,12 @@
 # UBOOT_REF and FIRMWARE_REF select other commits or tags.
 set -euo pipefail
 
-# Merged after v2027.01-rc3, tested on the Zero W, 1B, 2B and 3B.
+# Merged after v2027.01-rc3, tested on the Zero W, 1B, 2B, 3B and 4B.
 UBOOT_REF=${UBOOT_REF:-55e5c6c34c519947641c3a02e449f09a6c5e8fad}
 # Release 1.20260915.
 FIRMWARE_REF=${FIRMWARE_REF:-6f0881cba8bea8ec24956a5718714730e9936ec5}
-export CROSS_COMPILE=${CROSS_COMPILE:-arm-none-eabi-}
+CROSS_COMPILE_32=${CROSS_COMPILE:-arm-none-eabi-}
+CROSS_COMPILE_64=${CROSS_COMPILE_64:-aarch64-linux-gnu-}
 
 UBOOT_URL=https://github.com/u-boot/u-boot
 FIRMWARE_URL=https://github.com/raspberrypi/firmware
@@ -20,13 +21,15 @@ build=$(dirname "$here")/build
 src=$build/u-boot
 out=$build/sdcard
 
-# The name of each U-Boot image and its default configuration.
+# The name of each U-Boot image and its default configuration. Names that end in
+# -64 are 64-bit images.
 boards=(
 	zero-w:rpi_0_w_defconfig
 	1:rpi_defconfig
 	2:rpi_2_defconfig
 	3:rpi_3_32b_defconfig
 	4:rpi_4_32b_defconfig
+	4-64:rpi_4_defconfig
 )
 
 firmware=(
@@ -64,10 +67,14 @@ cp "$here/tinygo-logo.bmp" "$src/drivers/video/u_boot_logo.bmp"
 for board in "${boards[@]}"; do
 	name=${board%%:*}
 	obj=$build/u-boot-$name
+	config=$here/u-boot-${name%-64}.config
+	cross=$CROSS_COMPILE_32
+	[ "$name" = "${name%-64}" ] || cross=$CROSS_COMPILE_64
+	export CROSS_COMPILE=$cross
 	mkdir -p "$obj"
 	{
 		cat "$here/u-boot.config"
-		[ ! -f "$here/u-boot-$name.config" ] || cat "$here/u-boot-$name.config"
+		[ ! -f "$config" ] || cat "$config"
 		# A saved environment holds board data such as the MAC address.
 		echo "CONFIG_ENV_FAT_FILE=\"uboot-$name.env\""
 	} >"$obj/extra.config"
