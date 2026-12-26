@@ -96,7 +96,7 @@ Raspberry Pi firmware (see LICENCE.broadcom)
   commit $FIRMWARE_REF
 Boot logo
   source https://tinygo.org/images/tinygo-logo.png
-  based on the Go gopher by Renee French, CC BY 4.0
+  based on the Go gopher by Renée French, CC BY 4.0
   https://creativecommons.org/licenses/by/4.0/
 Build script and U-Boot configuration
   source https://github.com/davecheney/rpi-tools
