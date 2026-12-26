@@ -119,4 +119,4 @@ The script pins the versions of U-Boot and the Raspberry Pi firmware. To try oth
 
 ## Licence
 
-The tools have a BSD 3-Clause licence, see [LICENSE](LICENSE). The SD card files have their own licences: U-Boot is GPL-2.0, and the Raspberry Pi firmware is under `LICENCE.broadcom`. Both licences are in the zip file, and `VERSIONS.txt` gives the source of each part.
+The tools have a BSD 3-Clause licence, see [LICENSE](LICENSE). The SD card files have their own licences: U-Boot is GPL-2.0, and the Raspberry Pi firmware is under `LICENCE.broadcom`. Both licences are in the zip file, and `VERSIONS.txt` gives the source of each part. The boot logo is the TinyGo logo, based on the Go gopher by Renee French, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

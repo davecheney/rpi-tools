@@ -55,7 +55,11 @@ done
 
 [ -d "$src/.git" ] || git init -q "$src"
 git -C "$src" fetch -q --depth 1 "$UBOOT_URL" "$UBOOT_REF"
-git -C "$src" checkout -q FETCH_HEAD
+git -C "$src" checkout -qf FETCH_HEAD
+# U-Boot shows this logo at the top right of an HDMI display. To make it again:
+# magick tinygo-logo.png -background black -alpha remove -alpha off -resize x160 \
+#	-colors 256 -type Palette -compress none BMP3:sdcard/tinygo-logo.bmp
+cp "$here/tinygo-logo.bmp" "$src/drivers/video/u_boot_logo.bmp"
 
 for board in "${boards[@]}"; do
 	name=${board%%:*}
@@ -90,6 +94,10 @@ U-Boot (GPL-2.0, see LICENCE.u-boot)
 Raspberry Pi firmware (see LICENCE.broadcom)
   source $FIRMWARE_URL
   commit $FIRMWARE_REF
+Boot logo
+  source https://tinygo.org/images/tinygo-logo.png
+  based on the Go gopher by Renee French, CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
 Build script and U-Boot configuration
   source https://github.com/davecheney/rpi-tools
   commit $(git -C "$here" rev-parse HEAD 2>/dev/null || echo unknown)
