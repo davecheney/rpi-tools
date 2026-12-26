@@ -63,6 +63,7 @@ for board in "${boards[@]}"; do
 	mkdir -p "$obj"
 	{
 		cat "$here/u-boot.config"
+		[ ! -f "$here/u-boot-$name.config" ] || cat "$here/u-boot-$name.config"
 		# A saved environment holds board data such as the MAC address.
 		echo "CONFIG_ENV_FAT_FILE=\"uboot-$name.env\""
 	} >"$obj/extra.config"
