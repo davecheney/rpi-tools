@@ -10,6 +10,7 @@ U-Boot runs from the SD card. Your program goes to the Pi over a serial cable an
 | Raspberry Pi 1 Model B | `raspberrypi-1b` |
 | Raspberry Pi 2 Model B | `raspberrypi-2b` |
 | Raspberry Pi 3 Model B | `raspberrypi-3b` |
+| Raspberry Pi 4 Model B | `raspberrypi-4b` |
 
 You need:
 
@@ -25,7 +26,7 @@ You need:
 2. Format the SD card with an MBR partition table and one FAT32 partition.
 3. Extract the zip file and copy all the files to the top directory of the card.
 
-The same card works in all the boards. It also starts U-Boot on a Raspberry Pi 4 Model B, which TinyGo does not support yet. For 64-bit programs on the 4B, change the last lines of `config.txt` as the comment there says. U-Boot can run only programs of its own word size.
+The same card works in all the boards. TinyGo makes 32-bit programs for all of them, and the card starts a 32-bit U-Boot. For 64-bit programs from other tools on the 4B, change the last lines of `config.txt` as the comment there says. U-Boot can run only programs of its own word size.
 
 If the card has a `uboot.env` file from an older setup, it is ignored.
 
